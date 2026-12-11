@@ -431,7 +431,8 @@ document.getElementById("shClose").addEventListener("click", ()=> shareSheet.cla
 shareSheet.addEventListener("click", e=>{ if(e.target === shareSheet) shareSheet.classList.remove("show"); });
 
 document.getElementById("shX").addEventListener("click", async ()=>{
-  const text = (nickname ? nickname + "님의 " : "") + "2026 하반기 연극·뮤지컬 빙고 정산 " + tallyEl.textContent;
+  const sub = nickname ? nickname + " 님의 하반기 관극 정산" : "하반기 관극 정산";
+  const text = "2026 하반기 연극·뮤지컬 빙고\n- " + sub;
   const url = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(SHARE_URL);
   const win = window.open(url, "_blank", "noopener");
   shareSheet.classList.remove("show");
