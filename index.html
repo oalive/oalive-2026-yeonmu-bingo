@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2026 하반기 연극·뮤지컬 빙고</title>
+<meta name="description" content="2026 하반기에 본 연극·뮤지컬에 동그라미 치고 관극 정산하기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="2026 하반기 연극·뮤지컬 빙고">
+<meta property="og:description" content="올해 하반기에 본 작품에 동그라미 치고 관극 정산하기 · OALIVE">
+<!-- ↓ 배포 후 아래 og:image / twitter:image 두 줄을
+     https://<깃허브아이디>.github.io/<저장소이름>/og.png 로 바꾸면 미리보기가 확실하게 뜹니다 -->
+<meta property="og:image" content="og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2026 하반기 연극·뮤지컬 빙고">
+<meta name="twitter:description" content="올해 하반기에 본 작품에 동그라미 치고 관극 정산하기 · OALIVE">
+<meta name="twitter:image" content="og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  @font-face{font-family:"HS Yeoleum";src:url("fonts/hs-yeoleum.woff2") format("woff2");
+    font-weight:400;font-style:normal;font-display:block;}
+  :root{ --purple:#b79df0; --purple-deep:#7d5ad6; --tint:rgba(183,157,240,.085); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;background:#0a0a0e;color:#fff;overscroll-behavior:none;
+    font-family:"Noto Sans KR",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;}
+  body{display:flex;flex-direction:column;overflow:hidden;}
+
+  /* 하단 패널: 닉네임 + 버튼 */
+  .panel{flex:none;order:3;background:rgba(10,10,14,.97);border-top:1px solid rgba(255,255,255,.12);
+    padding-bottom:env(safe-area-inset-bottom);}
+  .top{display:flex;gap:7px;align-items:center;padding:6px 8px 2px;}
+  .hint{text-align:center;font-size:11.5px;font-weight:600;color:#8a8a98;padding:6px 10px 0;}
+  .score{font-size:14px;font-weight:900;color:var(--purple);white-space:nowrap;}
+  .nick{flex:1;min-width:0;appearance:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);
+    color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;}
+  .nick::placeholder{color:#7b7b88;font-weight:500;}
+  .find{flex:1.1;}
+  .cell.hit{background:rgba(255,230,109,.12);}
+  .cell.hit::after{content:"";position:absolute;inset:2px;border:3px solid #ffe66d;border-radius:4px;
+    z-index:3;pointer-events:none;animation:blink 1s ease-in-out infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.25;}}
+  .poster.capturing .cell.hit{background:transparent;}
+  .poster.capturing .cell.hit::after{display:none;}
+
+  /* 하단 버튼 */
+  .bar{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px 8px;}
+  .btn{appearance:none;border:1px solid rgba(255,255,255,.26);background:rgba(255,255,255,.07);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:800;padding:11px 13px;border-radius:12px;cursor:pointer;white-space:nowrap;}
+  .btn:active{background:rgba(255,255,255,.2);}
+  .btn.icon{padding:11px 13px;font-size:16px;}
+  .btn.main{flex:1;background:var(--purple);border-color:var(--purple);color:#17102b;}
+  .btn.warn{background:rgba(255,90,120,.18);border-color:rgba(255,90,120,.6);color:#ff9bb0;}
+
+  /* 보드 */
+  .stage{order:2;flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;}
+  .scaler{position:relative;flex:none;margin:auto;}
+  .poster{position:absolute;top:0;left:0;transform-origin:top left;width:1080px;height:1440px;
+    background:#000;overflow:hidden;}
+  .dot-deco{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--purple);
+    transform:translate(-50%,-50%);z-index:0;}
+  .frame{position:absolute;inset:90px;z-index:1;background:#000;border:4px dashed #fff;display:flex;flex-direction:column;}
+  .title{flex:none;text-align:center;font-family:"HS Yeoleum","Black Han Sans","Noto Sans KR",sans-serif;
+    font-size:78px;line-height:1.18;letter-spacing:0;padding:54px 16px 24px;}
+  .title .dot{font-family:"Noto Sans KR",sans-serif;font-size:.6em;vertical-align:.18em;color:var(--purple);}
+  .nickline{flex:none;text-align:center;font-size:26px;font-weight:700;color:#b9b9c6;padding:0 0 26px;min-height:0;}
+  .nickline b{color:var(--purple);font-weight:900;}
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);
+    border-top:2px solid #fff;}
+  .cell{position:relative;border-right:2px solid #fff;border-bottom:2px solid #fff;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 4px;overflow:hidden;}
+  .cell .t{position:relative;z-index:2;font-weight:800;line-height:1.2;letter-spacing:-.5px;word-break:keep-all;overflow-wrap:anywhere;}
+  .cell .t.fixed{white-space:pre-line;overflow-wrap:normal;}
+  .cell:nth-child(9n){border-right:none;}
+  .cell:nth-child(n+73){border-bottom:none;}
+  .cell.on .t{font-weight:900;}
+  .mark{position:absolute;top:5%;bottom:5%;left:4%;right:4%;border:7px solid var(--purple);border-radius:50%;
+    background:transparent;opacity:0;transform:scale(.55);z-index:1;}
+  .cell.on .mark{opacity:1;transform:scale(1);animation:ring .32s cubic-bezier(.25,1.45,.4,1);}
+  @keyframes ring{from{transform:scale(.55);}to{transform:scale(1);}}
+  .cell.inline{background:var(--tint);}
+  .cell.won{animation:pop .9s ease-out;}
+  @keyframes pop{0%{background:rgba(183,157,240,.5);}40%{background:rgba(183,157,240,.2);}100%{background:var(--tint);}}
+  .credit{position:absolute;left:90px;right:90px;bottom:50px;height:40px;z-index:2;display:flex;align-items:center;justify-content:center;}
+  .credit .tally{position:absolute;left:10px;font-size:26px;font-weight:900;color:var(--purple);}
+  .credit .brand{font-size:24px;font-weight:800;letter-spacing:7px;color:#6b6b78;}
+
+  /* 완성 연출 (저장 시 숨김) */
+  #fx{position:absolute;inset:0;z-index:30;pointer-events:none;}
+  #banner{position:absolute;left:0;right:0;top:44%;z-index:31;text-align:center;pointer-events:none;
+    font-weight:900;font-size:112px;color:#fff;opacity:0;
+    text-shadow:0 0 30px rgba(183,157,240,.95),0 0 80px rgba(183,157,240,.6);}
+  #banner.go{animation:banner 1.6s cubic-bezier(.2,.8,.3,1) forwards;}
+  @keyframes banner{0%{opacity:0;transform:scale(.6);}16%{opacity:1;transform:scale(1.1);}
+    30%{transform:scale(1);}78%{opacity:1;}100%{opacity:0;transform:scale(1.05);}}
+    .poster.capturing{position:fixed!important;left:0!important;top:0!important;transform:none!important;z-index:9999;}
+  .poster.capturing #fx, .poster.capturing #banner{display:none!important;}
+  .poster.capturing .cell, .poster.capturing .mark{animation:none!important;}
+
+  @media (max-height:520px){
+    .hint{font-size:11px;padding:4px 10px 0;}
+    .top{padding:5px 8px 0;}
+    .bar{padding:5px 8px 6px;}
+    .btn{padding:8px 11px;font-size:13px;}
+    .nick{padding:6px 9px;font-size:13px;}
+  }
+
+  /* 공유 메뉴 */
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:120;display:none;
+    align-items:flex-end;justify-content:center;padding:16px;}
+  .sheet.show{display:flex;}
+  .sheet .box{background:#15151c;border:1px solid rgba(255,255,255,.18);border-radius:18px;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:min(460px,100%);}
+  .sheet h3{margin:0 0 4px;font-size:17px;font-weight:900;}
+  .sheet p{margin:0 0 14px;font-size:12.5px;color:#9a9aa6;}
+  .shbtns{display:flex;flex-direction:column;gap:8px;}
+  .shbtns .btn{width:100%;flex:none;padding:14px;}
+  .linkbox{display:none;width:100%;margin-top:10px;font-size:12px;font-weight:600;}
+  .linkbox.show{display:block;}
+
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:var(--purple);
+    color:#17102b;font-weight:800;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:.25s;z-index:200;max-width:86%;text-align:center;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="scaler" id="scaler">
+    <div class="poster" id="poster">
+      <canvas id="fx" width="1080" height="1440"></canvas>
+      <div id="banner"></div>
+      <div class="frame">
+        <div class="title">2026 하반기<br>연극<span class="dot">•</span>뮤지컬 빙고</div>
+        <div class="nickline" id="nickline"></div>
+        <div class="grid" id="grid"></div>
+      </div>
+      <div class="credit">
+        <span class="tally" id="tally">0 작품</span>
+        <span class="brand">OALIVE</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+<p class="hint">동그라미를 한 번 더 누르면 표시가 지워집니다</p>
+<div class="top">
+  <span class="score" id="score">0 작품</span>
+  <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
+  <input class="nick find" id="find" type="search" placeholder="🔍 작품 검색" autocomplete="off">
+</div>
+<div class="bar">
+  <button class="btn icon" id="zoomOut">−</button>
+  <button class="btn icon" id="zoomIn">＋</button>
+  <button class="btn" id="resetBtn">↺ 해제</button>
+  <button class="btn main" id="saveBtn">저장</button>
+  <button class="btn main" id="shareBtn">공유</button>
+</div>
+</div>
+
+<div class="sheet" id="shareSheet">
+  <div class="box">
+    <h3>공유하기</h3>
+    <p>이미지는 아래 <b>저장</b> 버튼으로 1080×1440 PNG를 받을 수 있습니다.</p>
+    <div class="shbtns">
+      <button class="btn main" id="shX">𝕏 에 올리기</button>
+      <button class="btn" id="shLink">🔗 링크 복사</button>
+      <button class="btn" id="shClose">닫기</button>
+    </div>
+    <input class="nick linkbox" id="linkbox" readonly>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT = [
+"마제스티","곤 투모로우","유리동물원","이끼숲","난세","알테르 에고","피장파장의 오류","시카고","소크라테스 패러독스",
+"잔혹동화 생존기","FATED","엘리자벳","더 헬멧","수레바퀴 아래서","여신님이 보고 계셔","청새치","나와 할아버지","클로저",
+"슛 더 크로우","다이브","전락","드라큘라","타인의 삶","장소","VL","윌리엄과 윌리엄의 윌리엄들","아나키스트",
+"유미의 세포들","브로크백 마운틴","오이디푸스","포쉬","푸른 꽃","인트라 무로스","렛미플라이","겨울왕국","아가사",
+"사춘기","꽃의 비밀","연의 편지","비더슈탄트","헬스키친","섬:\n1933~2019","투셰","마하고니","사칠",
+"이오카스테","웨스턴 스토리","풍월주","오셀로와 이아고","플리백","죽은 시인의 사회","디어 에반 핸슨","앨런 튜링","V 에버 애프터",
+"미드나잇: 액터뮤지션 THE CHOICE","오픈 더 도어","엠. 버터플라이","베니스의 상인","두 도시 이야기","네이처 오브 포겟팅","브로큰 넘버스","소년의 초상","갈매기",
+"스타\n크로스드","레베카","언더 문보우","키키의 경계성 인격장애 다이어리","쇄골에 천사가 잠들고 있다","스위니토드","사의찬미 (2ND STAGE)","하트셉수트","광화문연가",
+"콰이어\n오브 맨","두 번째 아이","죽음에 관하여","트로피 보이즈","하트비트:\n심폐소생\n일지","룰렛","식스 더 뮤지컬","미드나잇: 앤틀러스","미세스 다웃파이어"
+];
+const KEY = "oalive-bingo-2026H2", N = 9;
+const grid = document.getElementById("grid"), scoreEl = document.getElementById("score");
+const tallyEl = document.getElementById("tally"), nickEl = document.getElementById("nick"), nickLine = document.getElementById("nickline");
+const poster = document.getElementById("poster"), scaler = document.getElementById("scaler"), stage = document.getElementById("stage");
+
+let marks = new Array(81).fill(false), nickname = "";
+try{
+  const s = JSON.parse(localStorage.getItem(KEY) || "null");
+  if(s){
+    if(Array.isArray(s.marks) && s.marks.length === 81) marks = s.marks;
+    if(typeof s.nickname === "string") nickname = s.nickname;
+  }
+}catch(e){}
+const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify({marks, nickname})); }catch(e){} };
+
+/* 닉네임 */
+function paintNick(){
+  nickLine.textContent = "";
+  if(nickname){
+    const b = document.createElement("b"); b.textContent = nickname;
+    nickLine.append(b, document.createTextNode(" 님의 하반기 관극 정산"));
+  }else{
+    nickLine.textContent = "하반기 관극 정산";
+  }
+}
+nickEl.value = nickname; paintNick();
+nickEl.addEventListener("input", ()=>{ nickname = nickEl.value.trim(); paintNick(); save(); });
+
+/* 테두리 땡땡이: 원본과 같은 엇갈린 격자 (간격 97.2, 홀수 줄 반 칸 밀림) */
+(function dots(){
+  const S = 97.2, X0 = 47, Y0 = 48;
+  for(let j=-1; j*S + Y0 < 1500; j++){
+    const y = Y0 + j*S;
+    const off = (j % 2 === 0) ? 0 : S/2;
+    for(let i=-1; X0 + i*S + off < 1120; i++){
+      const x = X0 + i*S + off;
+      const d = document.createElement("div");
+      d.className = "dot-deco";
+      d.style.left = x + "px"; d.style.top = y + "px";
+      poster.appendChild(d);
+    }
+  }
+})();
+
+/* 칸 */
+const cells = [], texts = [];
+for(let i=0;i<81;i++){
+  const c = document.createElement("div");
+  c.className = "cell"; c.dataset.i = i;
+  c.innerHTML = '<div class="mark"></div><div class="t"></div>';
+  const t0 = c.querySelector(".t");
+  t0.textContent = DEFAULT[i];
+  if(DEFAULT[i].includes("\n")) t0.classList.add("fixed");
+  grid.appendChild(c); cells.push(c); texts.push(c.querySelector(".t"));
+}
+
+/* 모든 칸 같은 글자 크기 */
+function fitAll(){
+  if(!cells[0].clientHeight) return;
+  const fits = size =>{
+    texts.forEach(t=> t.style.fontSize = size + "px");
+    return cells.every((c,i)=>
+      texts[i].scrollWidth <= texts[i].clientWidth + 1 &&
+      texts[i].scrollHeight <= c.clientHeight - 8);
+  };
+  let size = 19;
+  while(size > 9 && !fits(size)) size -= 0.5;
+  texts.forEach(t=> t.style.fontSize = size + "px");
+}
+
+/* 확대 / 축소 */
+let fitScale = 1, zoom = 1;
+function layout(){
+  fitScale = Math.min(stage.clientWidth / 1080, stage.clientHeight / 1440);
+  applyScale();
+}
+function applyScale(){
+  const s = fitScale * zoom;
+  poster.style.transform = `scale(${s})`;
+  scaler.style.width = Math.floor(1080 * s) + "px";
+  scaler.style.height = Math.floor(1440 * s) + "px";
+  stage.style.overflowX = zoom > 1 ? "auto" : "hidden";
+}
+document.getElementById("zoomIn").addEventListener("click", ()=>{
+  zoom = Math.min(4, zoom * 1.5); applyScale(); toast("확대 " + Math.round(zoom*100) + "%");
+});
+document.getElementById("zoomOut").addEventListener("click", ()=>{
+  zoom = Math.max(1, zoom / 1.5); applyScale(); toast(zoom === 1 ? "화면에 맞춤" : "확대 " + Math.round(zoom*100) + "%");
+});
+
+/* 빙고 */
+const LINES = (()=>{
+  const L=[];
+  for(let r=0;r<N;r++) L.push(Array.from({length:N},(_,c)=>r*N+c));
+  for(let c=0;c<N;c++) L.push(Array.from({length:N},(_,r)=>r*N+c));
+  L.push(Array.from({length:N},(_,k)=>k*N+k));
+  L.push(Array.from({length:N},(_,k)=>k*N+(N-1-k)));
+  return L;
+})();
+let doneLines = new Set(), firstPaint = true;
+
+function render(){
+  const inLine = new Set(), nowDone = new Set(), fresh = [];
+  LINES.forEach((ln,k)=>{
+    if(ln.every(i=>marks[i])){
+      nowDone.add(k); ln.forEach(i=>inLine.add(i));
+      if(!doneLines.has(k)) fresh.push(ln);
+    }
+  });
+  cells.forEach((c,i)=>{
+    c.classList.toggle("on", !!marks[i]);
+    c.classList.toggle("inline", inLine.has(i));
+  });
+  const n = marks.filter(Boolean).length;
+  scoreEl.textContent = nowDone.size ? `${nowDone.size}줄 · ${n} 작품` : `${n} 작품`;
+  tallyEl.textContent = nowDone.size ? `빙고 ${nowDone.size}줄 · ${n} 작품` : `${n} 작품`;
+  if(!firstPaint && fresh.length) celebrate(fresh, nowDone.size);
+  doneLines = nowDone; firstPaint = false;
+}
+
+grid.addEventListener("click", e=>{
+  const c = e.target.closest(".cell"); if(!c) return;
+  const i = +c.dataset.i; marks[i] = !marks[i];
+  render(); save();
+});
+
+/* 완성 순간 (화면에서만, 저장 이미지에는 안 나옴) */
+const fx = document.getElementById("fx"), ctx = fx.getContext("2d"), banner = document.getElementById("banner");
+const PALETTE = ["#b79df0","#8f6ae0","#d9c7ff","#ffffff","#6f46c9"];
+let pieces = [], raf = null;
+function celebrate(freshLines, total){
+  freshLines.flat().forEach(i=>{
+    const c = cells[i]; c.classList.remove("won"); void c.offsetWidth; c.classList.add("won");
+    setTimeout(()=> c.classList.remove("won"), 1000);
+  });
+  banner.textContent = total + "줄 빙고!";
+  banner.classList.remove("go"); void banner.offsetWidth; banner.classList.add("go");
+  for(let i=0;i<140;i++){
+    const a = Math.random()*Math.PI*2, sp = 6+Math.random()*17;
+    pieces.push({x:540,y:680,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-7,w:8+Math.random()*12,h:10+Math.random()*16,
+      rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.35,col:PALETTE[(Math.random()*PALETTE.length)|0],life:1});
+  }
+  if(!raf) raf = requestAnimationFrame(tick);
+}
+function tick(){
+  ctx.clearRect(0,0,1080,1440);
+  pieces.forEach(p=>{
+    p.vy += .45; p.vx *= .992; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .009;
+    ctx.save(); ctx.globalAlpha = Math.max(0,Math.min(1,p.life));
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col;
+    ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+  });
+  pieces = pieces.filter(p=> p.life>0 && p.y < 1540);
+  if(pieces.length) raf = requestAnimationFrame(tick);
+  else { ctx.clearRect(0,0,1080,1440); raf = null; }
+}
+
+/* 해제: 두 번 눌러 확인 (팝업 없이 동작) */
+const resetBtn = document.getElementById("resetBtn");
+let armed = false, armTimer = null;
+resetBtn.addEventListener("click", ()=>{
+  if(!armed){
+    armed = true; resetBtn.classList.add("warn"); resetBtn.textContent = "정말 지울까요?";
+    toast("한 번 더 누르면 전부 지워집니다");
+    clearTimeout(armTimer);
+    armTimer = setTimeout(()=>{ armed = false; resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 해제"; }, 3500);
+    return;
+  }
+  clearTimeout(armTimer); armed = false;
+  resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 해제";
+  marks = new Array(81).fill(false);
+  cells.forEach(c=> c.classList.remove("won"));
+  pieces = []; ctx.clearRect(0,0,1080,1440); banner.classList.remove("go");
+  render(); save(); toast("모두 지웠습니다");
+});
+
+/* 1080×1440 PNG (연출 제외) */
+async function makePng(){
+  if(document.fonts && document.fonts.ready) await document.fonts.ready;
+  const prev = poster.style.transform;
+  const sx = stage.scrollLeft, sy = stage.scrollTop;
+  poster.classList.add("capturing");           // 화면 좌상단 고정 + 배율 해제
+  window.scrollTo(0,0);
+  try{
+    const canvas = await html2canvas(poster, {
+      backgroundColor:"#000", scale:1,
+      x:0, y:0, scrollX:0, scrollY:0,
+      width:1080, height:1440, windowWidth:1080, windowHeight:1440,
+      useCORS:true, logging:false, imageTimeout:0
+    });
+    let blob = await new Promise(r=> canvas.toBlob(r, "image/png"));
+    if(!blob){                                  // 일부 모바일 브라우저에서 toBlob 이 null
+      const b64 = canvas.toDataURL("image/png").split(",")[1];
+      const bin = atob(b64), arr = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      blob = new Blob([arr], {type:"image/png"});
+    }
+    return blob;
+  }finally{
+    poster.classList.remove("capturing");
+    poster.style.transform = prev;
+    stage.scrollLeft = sx; stage.scrollTop = sy;
+  }
+}
+
+const fileName = ()=>{
+  const safe = nickname.replace(/[^0-9A-Za-z가-힣 _-]/g,"").trim();
+  return (safe ? safe + "님의 연극 뮤지컬 빙고" : "2026 하반기 연극 뮤지컬 빙고") + ".png";
+};
+
+let downloader = null;
+if(window.claude && typeof claude.use === "function") claude.use("downloads").then(d=> downloader=d).catch(()=>{});
+
+async function deliver(blob){
+  if(downloader) await downloader.save({filename:fileName(), data:blob});
+  else{
+    const url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.download = fileName(); a.href = url; a.click(); setTimeout(()=>URL.revokeObjectURL(url), 4000);
+  }
+}
+
+document.getElementById("saveBtn").addEventListener("click", async ()=>{
+  try{ toast("이미지 만드는 중…"); await deliver(await makePng()); toast("저장했습니다 (1080×1440)"); }
+  catch(err){ toast(err && err.code === "declined" ? "저장을 취소했습니다" : "저장에 실패했습니다"); }
+});
+
+const SHARE_URL = (()=>{            // 배포된 주소를 그대로 사용
+  try{
+    const u = new URL(location.href);
+    if(!/claudeusercontent|claude\.ai|localhost/.test(u.hostname)) return u.origin + u.pathname;
+  }catch(e){}
+  return "https://claude.ai/artifact/4HuMLb8VSjrzdsybn43jhp";
+})();
+const shareSheet = document.getElementById("shareSheet"), linkbox = document.getElementById("linkbox");
+document.getElementById("shareBtn").addEventListener("click", ()=>{
+  linkbox.classList.remove("show"); shareSheet.classList.add("show");
+});
+document.getElementById("shClose").addEventListener("click", ()=> shareSheet.classList.remove("show"));
+shareSheet.addEventListener("click", e=>{ if(e.target === shareSheet) shareSheet.classList.remove("show"); });
+
+document.getElementById("shX").addEventListener("click", async ()=>{
+  const text = (nickname ? nickname + "님의 " : "") + "2026 하반기 연극·뮤지컬 빙고 정산 " + tallyEl.textContent;
+  const url = "https://x.com/intent/post?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(SHARE_URL);
+  const win = window.open(url, "_blank", "noopener");
+  shareSheet.classList.remove("show");
+  if(!win){
+    linkbox.value = url; linkbox.classList.add("show"); shareSheet.classList.add("show");
+    toast("새 창이 막혔습니다 — 주소를 복사해 주세요");
+  }else{
+    toast("이미지는 저장 후 직접 첨부해 주세요");
+  }
+});
+
+document.getElementById("shLink").addEventListener("click", async ()=>{
+  try{
+    await navigator.clipboard.writeText(SHARE_URL);
+    toast("링크를 복사했습니다");
+    shareSheet.classList.remove("show");
+  }catch(e){
+    linkbox.value = SHARE_URL; linkbox.classList.add("show");
+    linkbox.focus(); linkbox.select();
+    toast("길게 눌러 복사해 주세요");
+  }
+});
+
+/* 작품 검색 */
+const findEl = document.getElementById("find");
+const norm = v => v.toLowerCase().replace(/[\s·:_~!?,.()\[\]'"-]/g, "");
+findEl.addEventListener("input", ()=>{
+  const q = norm(findEl.value);
+  let first = null, n = 0;
+  cells.forEach((c,i)=>{
+    const hit = q.length > 0 && norm(DEFAULT[i]).includes(q);
+    c.classList.toggle("hit", hit);
+    if(hit){ n++; if(!first) first = c; }
+  });
+  if(first) first.scrollIntoView({block:"center", inline:"center", behavior:"smooth"});
+  if(q.length > 1 && n === 0) toast("빙고판에 없는 작품입니다");
+});
+findEl.addEventListener("search", ()=>{ if(!findEl.value) cells.forEach(c=> c.classList.remove("hit")); });
+
+/* 토스트 */
+let tt;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(tt); tt = setTimeout(()=> el.classList.remove("show"), 1800);
+}
+
+try{
+  const abs = new URL("og.png", location.href).href;
+  document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach(m=> m.content = abs);
+}catch(e){}
+
+let rt;
+window.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 120); });
+window.addEventListener("orientationchange", ()=> setTimeout(layout, 300));
+layout(); fitAll(); render();
+document.fonts && document.fonts.ready.then(()=>{ fitAll(); layout(); });
+</script>
+</body>
+</html>
