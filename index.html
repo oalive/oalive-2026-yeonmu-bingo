@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>2026 하반기 연극·뮤지컬 빙고</title>
 <meta name="description" content="2026 하반기에 본 연극·뮤지컬에 동그라미 치고 관극 정산하기">
+<meta property="og:url" content="https://oalive.github.io/oalive-2026-yeonmu-bingo/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="2026 하반기 연극·뮤지컬 빙고">
 <meta property="og:description" content="올해 하반기에 본 작품에 동그라미 치고 관극 정산하기 · OALIVE">
-<!-- ↓ 배포 후 아래 og:image / twitter:image 두 줄을
-     https://<깃허브아이디>.github.io/<저장소이름>/og.png 로 바꾸면 미리보기가 확실하게 뜹니다 -->
-<meta property="og:image" content="og.png">
+<meta property="og:image" content="https://oalive.github.io/oalive-2026-yeonmu-bingo/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="2026 하반기 연극·뮤지컬 빙고">
 <meta name="twitter:description" content="올해 하반기에 본 작품에 동그라미 치고 관극 정산하기 · OALIVE">
-<meta name="twitter:image" content="og.png">
+<meta name="twitter:image" content="https://oalive.github.io/oalive-2026-yeonmu-bingo/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
@@ -479,11 +478,6 @@ function toast(msg){
   el.textContent = msg; el.classList.add("show");
   clearTimeout(tt); tt = setTimeout(()=> el.classList.remove("show"), 1800);
 }
-
-try{
-  const abs = new URL("og.png", location.href).href;
-  document.querySelectorAll('meta[property="og:image"], meta[name="twitter:image"]').forEach(m=> m.content = abs);
-}catch(e){}
 
 let rt;
 window.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 120); });
