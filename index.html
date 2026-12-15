@@ -76,9 +76,9 @@
   .title .dot{font-family:"Noto Sans KR",sans-serif;font-size:.6em;vertical-align:.18em;color:var(--purple);}
   .nickline{flex:none;text-align:center;font-size:26px;font-weight:700;color:#b9b9c6;padding:0 0 26px;min-height:0;}
   .nickline b{color:var(--purple);font-weight:900;}
-  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);
+  .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));
     border-top:2px solid #fff;}
-  .cell{position:relative;border-right:2px solid #fff;border-bottom:2px solid #fff;
+  .cell{position:relative;min-width:0;min-height:0;border-right:2px solid #fff;border-bottom:2px solid #fff;
     display:flex;align-items:center;justify-content:center;text-align:center;padding:5px 4px;overflow:hidden;}
   .cell .t{position:relative;z-index:2;font-weight:800;line-height:1.2;letter-spacing:-.5px;word-break:keep-all;overflow-wrap:anywhere;}
   .cell .t.fixed{white-space:pre-line;overflow-wrap:normal;}
@@ -269,9 +269,14 @@ function fitAll(){
 }
 
 /* 확대 / 축소 */
-let fitScale = 1, zoom = 1;
+let fitScale = 1, zoom = 1, baseH = 0;
 function layout(){
-  fitScale = Math.min(stage.clientWidth / 1080, stage.clientHeight / 1440);
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if(!w || !h) return;
+  baseH = Math.max(baseH, h);
+  // 키보드가 올라와 화면이 확 낮아진 상태에서는 기존 배율을 유지한다
+  if(h < baseH * 0.78 && fitScale > 0){ applyScale(); return; }
+  fitScale = Math.min(w / 1080, h / 1440);
   applyScale();
 }
 function applyScale(){
@@ -475,10 +480,18 @@ findEl.addEventListener("input", ()=>{
     c.classList.toggle("hit", hit);
     if(hit){ n++; if(!first) first = c; }
   });
-  if(first) first.scrollIntoView({block:"center", inline:"center", behavior:"smooth"});
+  const scrollable = stage.scrollHeight > stage.clientHeight + 2 || stage.scrollWidth > stage.clientWidth + 2;
+  if(first && scrollable) first.scrollIntoView({block:"center", inline:"center", behavior:"smooth"});
   if(q.length > 1 && n === 0) toast("빙고판에 없는 작품입니다");
 });
 findEl.addEventListener("search", ()=>{ if(!findEl.value) cells.forEach(c=> c.classList.remove("hit")); });
+findEl.addEventListener("blur", ()=> setTimeout(resetView, 120));
+nickEl.addEventListener("blur", ()=> setTimeout(resetView, 120));
+function resetView(){
+  baseH = 0;
+  layout();
+  if(zoom === 1){ stage.scrollLeft = 0; stage.scrollTop = 0; }
+}
 
 /* 토스트 */
 let tt;
@@ -490,9 +503,15 @@ function toast(msg){
 
 let rt;
 window.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 120); });
-window.addEventListener("orientationchange", ()=> setTimeout(layout, 300));
+window.addEventListener("orientationchange", ()=>{ baseH = 0; setTimeout(layout, 300); });
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 150); });
+}
 layout(); fitAll(); render();
 document.fonts && document.fonts.ready.then(()=>{ fitAll(); layout(); });
 </script>
+<!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "cc99b18b7eb24c6fa15d9f918f7a1482"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
