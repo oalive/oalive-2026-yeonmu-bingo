@@ -487,6 +487,22 @@ findEl.addEventListener("input", ()=>{
 findEl.addEventListener("search", ()=>{ if(!findEl.value) cells.forEach(c=> c.classList.remove("hit")); });
 findEl.addEventListener("blur", ()=> setTimeout(resetView, 120));
 nickEl.addEventListener("blur", ()=> setTimeout(resetView, 120));
+
+// 아이폰 사파리는 키보드가 뜰 때 화면 전체를 밀어 올린다 → 원위치로 되돌린다
+function pinView(){
+  setTimeout(()=>{
+    window.scrollTo(0,0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, 60);
+}
+[findEl, nickEl].forEach(el=>{
+  el.addEventListener("focus", pinView);
+  el.addEventListener("blur", pinView);
+});
+if(window.visualViewport){
+  window.visualViewport.addEventListener("scroll", pinView);
+}
 function resetView(){
   baseH = 0;
   layout();
