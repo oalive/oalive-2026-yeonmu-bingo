@@ -47,6 +47,8 @@
   .nick{flex:1;min-width:0;appearance:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);
     color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;}
   .nick::placeholder{color:#7b7b88;font-weight:500;}
+  .nickwrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .nicklabel{font-size:10.5px;font-weight:600;color:#8a8a98;line-height:1.35;padding-left:3px;word-break:keep-all;}
 
   /* 하단 버튼 */
   .bar{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 8px 8px;}
@@ -147,10 +149,13 @@
 </div>
 
 <div class="panel">
-<p class="hint"><span id="hintNick">닉네임을 넣으면 판에 ‘○○ 님의 하반기 관극 정산’으로 표시돼요<br></span>동그라미를 한 번 더 누르면 표시가 지워집니다</p>
+<p class="hint">동그라미를 한 번 더 누르면 표시가 지워집니다</p>
 <div class="top">
   <span class="score" id="score">0빙고 · 0 작품</span>
-  <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
+  <div class="nickwrap">
+    <label class="nicklabel" id="hintNick" for="nick">닉네임을 넣으면 판에 ‘○○ 님의 하반기 관극 정산’으로 표시돼요</label>
+    <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
+  </div>
 </div>
 <div class="bar">
   <button class="btn icon" id="zoomOut">−</button>
