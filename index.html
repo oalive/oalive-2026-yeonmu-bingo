@@ -149,7 +149,7 @@
 <div class="panel">
 <p class="hint" id="hint">닉네임을 넣으면 판에 <b>‘○○ 님의 하반기 관극 정산’</b>으로 표시돼요</p>
 <div class="top">
-  <span class="score" id="score">0 작품</span>
+  <span class="score" id="score">0빙고 · 0 작품</span>
   <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
 </div>
 <div class="bar">
@@ -312,7 +312,7 @@ function render(){
     c.classList.toggle("inline", inLine.has(i));
   });
   const n = marks.filter(Boolean).length;
-  scoreEl.textContent = nowDone.size ? `${nowDone.size}줄 · ${n} 작품` : `${n} 작품`;
+  scoreEl.textContent = `${nowDone.size}빙고 · ${n} 작품`;
   if(!firstPaint && fresh.length) celebrate(fresh, nowDone.size);
   doneLines = nowDone; firstPaint = false;
 }
