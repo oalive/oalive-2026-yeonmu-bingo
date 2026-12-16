@@ -147,7 +147,7 @@
 </div>
 
 <div class="panel">
-<p class="hint" id="hint">닉네임을 넣으면 판에 <b>‘○○ 님의 하반기 관극 정산’</b>으로 표시돼요</p>
+<p class="hint"><span id="hintNick">닉네임을 넣으면 판에 ‘○○ 님의 하반기 관극 정산’으로 표시돼요<br></span>동그라미를 한 번 더 누르면 표시가 지워집니다</p>
 <div class="top">
   <span class="score" id="score">0빙고 · 0 작품</span>
   <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
@@ -203,13 +203,9 @@ try{
 const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify({marks, nickname})); }catch(e){} };
 
 /* 닉네임 */
-const hintEl = document.getElementById("hint");
+const hintNick = document.getElementById("hintNick");
 function paintNick(){
-  if(hintEl){
-    hintEl.innerHTML = nickname
-      ? "동그라미를 한 번 더 누르면 표시가 지워집니다"
-      : "닉네임을 넣으면 판에 <b>‘○○ 님의 하반기 관극 정산’</b>으로 표시돼요";
-  }
+  if(hintNick) hintNick.style.display = nickname ? "none" : "inline";
   nickLine.textContent = "";
   if(nickname){
     const b = document.createElement("b"); b.textContent = nickname;
