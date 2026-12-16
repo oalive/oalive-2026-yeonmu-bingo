@@ -41,7 +41,8 @@
   .panel{flex:none;order:3;background:rgba(10,10,14,.97);border-top:1px solid rgba(255,255,255,.12);
     padding-bottom:env(safe-area-inset-bottom);}
   .top{display:flex;gap:7px;align-items:center;padding:6px 8px 2px;}
-  .hint{text-align:center;font-size:11.5px;font-weight:600;color:#8a8a98;padding:6px 10px 0;}
+  .hint{text-align:center;font-size:11.5px;font-weight:600;color:#8a8a98;padding:6px 10px 0;line-height:1.45;}
+  .hint b{color:var(--purple);font-weight:800;}
   .score{font-size:14px;font-weight:900;color:var(--purple);white-space:nowrap;}
   .nick{flex:1;min-width:0;appearance:none;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);
     color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;}
@@ -86,7 +87,6 @@
   .cell.won{animation:pop .9s ease-out;}
   @keyframes pop{0%{background:rgba(183,157,240,.5);}40%{background:rgba(183,157,240,.2);}100%{background:var(--tint);}}
   .credit{position:absolute;left:90px;right:90px;bottom:50px;height:40px;z-index:2;display:flex;align-items:center;justify-content:center;}
-  .credit .tally{position:absolute;left:10px;font-size:26px;font-weight:900;color:var(--purple);}
   .credit .brand{font-size:24px;font-weight:800;letter-spacing:7px;color:#6b6b78;}
 
   /* 완성 연출 (저장 시 숨김) */
@@ -122,6 +122,10 @@
   .linkbox{display:none;width:100%;margin-top:10px;font-size:12px;font-weight:600;}
   .linkbox.show{display:block;}
 
+  #veil{position:fixed;inset:0;z-index:10000;background:#0a0a0e;display:none;
+    align-items:center;justify-content:center;color:var(--purple);font-size:15px;font-weight:800;}
+  #veil.on{display:flex;}
+
   .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(16px);background:var(--purple);
     color:#17102b;font-weight:800;font-size:13.5px;padding:10px 18px;border-radius:999px;opacity:0;pointer-events:none;
     transition:.25s;z-index:200;max-width:86%;text-align:center;}
@@ -141,7 +145,6 @@
         <div class="grid" id="grid"></div>
       </div>
       <div class="credit">
-        <span class="tally" id="tally">0 작품</span>
         <span class="brand">OALIVE</span>
       </div>
     </div>
@@ -149,7 +152,7 @@
 </div>
 
 <div class="panel">
-<p class="hint">동그라미를 한 번 더 누르면 표시가 지워집니다</p>
+<p class="hint" id="hint">닉네임을 넣으면 판에 <b>‘○○ 님의 하반기 관극 정산’</b>으로 표시돼요 · 동그라미를 한 번 더 누르면 지워집니다</p>
 <div class="top">
   <span class="score" id="score">0 작품</span>
   <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
@@ -157,7 +160,7 @@
 <div class="bar">
   <button class="btn icon" id="zoomOut">−</button>
   <button class="btn icon" id="zoomIn">＋</button>
-  <button class="btn" id="resetBtn">↺ 해제</button>
+  <button class="btn" id="resetBtn">↺ 초기화</button>
   <button class="btn main" id="saveBtn">저장</button>
   <button class="btn main" id="shareBtn">공유</button>
 </div>
@@ -166,7 +169,7 @@
 <div class="sheet" id="shareSheet">
   <div class="box">
     <h3>공유하기</h3>
-    <p>이미지는 아래 <b>저장</b> 버튼으로 1080×1440 PNG를 받을 수 있습니다.</p>
+    <p>이미지로 저장하려면 이 창을 닫고, 화면 맨 아래 버튼 줄의 <b>저장</b>을 눌러주세요. (1080×1440 PNG)</p>
     <div class="shbtns">
       <button class="btn main" id="shX">𝕏 에 올리기</button>
       <button class="btn" id="shLink">🔗 링크 복사</button>
@@ -176,6 +179,7 @@
   </div>
 </div>
 
+<div id="veil">이미지 만드는 중…</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -187,12 +191,12 @@ const DEFAULT = [
 "사춘기","꽃의 비밀","연의 편지","비더슈탄트","헬스키친","섬:\n1933~2019","투셰","마하고니","사칠",
 "이오카스테","웨스턴 스토리","풍월주","오셀로와 이아고","플리백","죽은 시인의 사회","디어 에반 핸슨","앨런 튜링","V 에버 애프터",
 "미드나잇: 액터뮤지션 THE CHOICE","오픈 더 도어","엠. 버터플라이","베니스의 상인","두 도시 이야기","네이처 오브 포겟팅","브로큰 넘버스","소년의 초상","갈매기",
-"스타\n크로스드","레베카","언더 문보우","키키의 경계성 인격장애 다이어리","쇄골에 천사가 잠들고 있다","스위니토드","사의찬미 (2ND STAGE)","하트셉수트","광화문연가",
+"스타\n크로스드","레베카","언더 문보우","키키의 경계성 인격장애 다이어리","쇄골에 천사가 잠들고 있다","스위니토드","사의찬미\n(2ND STAGE)","하트셉수트","광화문연가",
 "콰이어\n오브 맨","두 번째 아이","죽음에 관하여","트로피 보이즈","하트비트:\n심폐소생\n일지","룰렛","식스 더 뮤지컬","미드나잇: 앤틀러스","미세스 다웃파이어"
 ];
 const KEY = "oalive-bingo-2026H2", N = 9;
 const grid = document.getElementById("grid"), scoreEl = document.getElementById("score");
-const tallyEl = document.getElementById("tally"), nickEl = document.getElementById("nick"), nickLine = document.getElementById("nickline");
+const nickEl = document.getElementById("nick"), nickLine = document.getElementById("nickline");
 const poster = document.getElementById("poster"), scaler = document.getElementById("scaler"), stage = document.getElementById("stage");
 
 let marks = new Array(81).fill(false), nickname = "";
@@ -261,14 +265,13 @@ function fitAll(){
 }
 
 /* 확대 / 축소 */
-let fitScale = 1, zoom = 1, baseH = 0;
+let fitScale = 1, zoom = 1, lockedH = 0, lastW = 0;
 function layout(){
   const w = stage.clientWidth, h = stage.clientHeight;
   if(!w || !h) return;
-  baseH = Math.max(baseH, h);
-  // 키보드가 올라와 화면이 확 낮아진 상태에서는 기존 배율을 유지한다
-  if(h < baseH * 0.78 && fitScale > 0){ applyScale(); return; }
-  fitScale = Math.min(w / 1080, h / 1440);
+  if(w !== lastW){ lastW = w; lockedH = h; }   // 가로가 바뀌면(회전 등) 기준을 다시 잡는다
+  if(h >= lockedH * 0.75) lockedH = h;         // 키보드처럼 크게 줄어든 경우만 무시
+  fitScale = Math.min(w / 1080, lockedH / 1440);
   applyScale();
 }
 function applyScale(){
@@ -310,7 +313,6 @@ function render(){
   });
   const n = marks.filter(Boolean).length;
   scoreEl.textContent = nowDone.size ? `${nowDone.size}줄 · ${n} 작품` : `${n} 작품`;
-  tallyEl.textContent = nowDone.size ? `빙고 ${nowDone.size}줄 · ${n} 작품` : `${n} 작품`;
   if(!firstPaint && fresh.length) celebrate(fresh, nowDone.size);
   doneLines = nowDone; firstPaint = false;
 }
@@ -360,11 +362,11 @@ resetBtn.addEventListener("click", ()=>{
     armed = true; resetBtn.classList.add("warn"); resetBtn.textContent = "정말 지울까요?";
     toast("한 번 더 누르면 전부 지워집니다");
     clearTimeout(armTimer);
-    armTimer = setTimeout(()=>{ armed = false; resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 해제"; }, 3500);
+    armTimer = setTimeout(()=>{ armed = false; resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 초기화"; }, 3500);
     return;
   }
   clearTimeout(armTimer); armed = false;
-  resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 해제";
+  resetBtn.classList.remove("warn"); resetBtn.textContent = "↺ 초기화";
   marks = new Array(81).fill(false);
   cells.forEach(c=> c.classList.remove("won"));
   pieces = []; ctx.clearRect(0,0,1080,1440); banner.classList.remove("go");
@@ -376,6 +378,9 @@ async function makePng(){
   if(document.fonts && document.fonts.ready) await document.fonts.ready;
   const prev = poster.style.transform;
   const sx = stage.scrollLeft, sy = stage.scrollTop;
+  const veil = document.getElementById("veil");
+  veil.classList.add("on");                    // 캡처 중 화면 가림 (튕김 방지)
+  await new Promise(r=> requestAnimationFrame(()=> requestAnimationFrame(r)));
   poster.classList.add("capturing");           // 화면 좌상단 고정 + 배율 해제
   window.scrollTo(0,0);
   try{
@@ -397,6 +402,7 @@ async function makePng(){
     poster.classList.remove("capturing");
     poster.style.transform = prev;
     stage.scrollLeft = sx; stage.scrollTop = sy;
+    requestAnimationFrame(()=> veil.classList.remove("on"));
   }
 }
 
@@ -461,6 +467,14 @@ document.getElementById("shLink").addEventListener("click", async ()=>{
   }
 });
 
+/* 아이폰 사파리는 입력창을 누르면 화면 전체를 밀어 올린다 → 원위치로 */
+function pinView(){
+  setTimeout(()=>{ window.scrollTo(0,0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }, 60);
+}
+nickEl.addEventListener("focus", pinView);
+nickEl.addEventListener("blur", ()=>{ pinView(); setTimeout(layout, 150); });
+if(window.visualViewport) window.visualViewport.addEventListener("scroll", pinView);
+
 /* 토스트 */
 let tt;
 function toast(msg){
@@ -471,7 +485,7 @@ function toast(msg){
 
 let rt;
 window.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 120); });
-window.addEventListener("orientationchange", ()=>{ baseH = 0; setTimeout(layout, 300); });
+window.addEventListener("orientationchange", ()=>{ lockedH = 0; lastW = 0; setTimeout(layout, 300); });
 if(window.visualViewport){
   window.visualViewport.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 150); });
 }
