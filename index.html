@@ -208,9 +208,7 @@ try{
 const save = ()=>{ try{ localStorage.setItem(KEY, JSON.stringify({marks, nickname})); }catch(e){} };
 
 /* 닉네임 */
-const hintNick = document.getElementById("hintNick");
 function paintNick(){
-  if(hintNick) hintNick.style.display = nickname ? "none" : "inline";
   nickLine.textContent = "";
   if(nickname){
     const b = document.createElement("b"); b.textContent = nickname;
@@ -380,6 +378,8 @@ async function makePng(){
   const holder = document.createElement("div");
   holder.style.cssText = "position:fixed;left:-20000px;top:0;width:1080px;height:1440px;pointer-events:none;";
   const clone = poster.cloneNode(true);
+  clone.removeAttribute("id");
+  clone.querySelectorAll("[id]").forEach(el=> el.removeAttribute("id"));
   clone.style.transform = "none";
   clone.classList.add("capturing");
   holder.appendChild(clone);
@@ -487,6 +487,10 @@ if(window.visualViewport){
   window.visualViewport.addEventListener("resize", ()=>{ clearTimeout(rt); rt = setTimeout(layout, 150); });
 }
 layout(); fitAll(); render();
+/* 패널 높이가 바뀌면 즉시 다시 맞춘다 (저장 누를 때 뒤늦게 튀는 것 방지) */
+if(window.ResizeObserver){
+  try{ new ResizeObserver(()=>{ clearTimeout(rt); rt = setTimeout(layout, 60); }).observe(stage); }catch(e){}
+}
 document.fonts && document.fonts.ready.then(()=>{ fitAll(); layout(); });
 </script>
 <!-- Cloudflare Web Analytics -->
