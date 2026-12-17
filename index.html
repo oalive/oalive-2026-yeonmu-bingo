@@ -229,15 +229,12 @@ nickEl.addEventListener("input", ()=>{ nickname = nickEl.value.trim(); paintNick
 
 /* 테두리 땡땡이: 원본과 같은 엇갈린 격자 (간격 97.2, 홀수 줄 반 칸 밀림) */
 (function dots(){
-  /* 가운데를 기준으로 좌우·상하 대칭. 가장자리에 걸려 잘리는 땡땡이는 그리지 않는다 */
-  const S = 97.2, R = 10, W = 1080, H = 1440, CX = W/2, CY = H/2;
-  for(let j=-8; j<=8; j++){
-    const y = CY + j*S;
-    if(y < R || y > H - R) continue;
+  const S = 97.2, X0 = 47, Y0 = 48;
+  for(let j=-1; j*S + Y0 < 1500; j++){
+    const y = Y0 + j*S;
     const off = (j % 2 === 0) ? 0 : S/2;
-    for(let i=-7; i<=7; i++){
-      const x = CX + off + i*S;
-      if(x < R || x > W - R) continue;
+    for(let i=-1; X0 + i*S + off < 1120; i++){
+      const x = X0 + i*S + off;
       const d = document.createElement("div");
       d.className = "dot-deco";
       d.style.left = x + "px"; d.style.top = y + "px";
