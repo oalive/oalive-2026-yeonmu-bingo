@@ -90,6 +90,12 @@
   @keyframes pop{0%{background:rgba(183,157,240,.5);}40%{background:rgba(183,157,240,.2);}100%{background:var(--tint);}}
   .credit{position:absolute;left:90px;right:90px;bottom:50px;height:40px;z-index:2;display:flex;align-items:center;justify-content:center;}
   .credit .brand{font-size:24px;font-weight:800;letter-spacing:7px;color:#6b6b78;}
+  /* 저장 이미지에만 나오는 집계 (화면에서는 숨김) */
+  .credit .tally{display:none;}
+  .poster.capturing .credit{flex-direction:column;gap:9px;height:auto;bottom:15px;}
+  .poster.capturing .credit .tally{display:block;font-size:27px;font-weight:800;color:#b9b9c6;line-height:1;}
+  .poster.capturing .credit .tally b{color:var(--purple);font-weight:900;}
+  .poster.capturing .credit .brand{font-size:19px;letter-spacing:6px;line-height:1;}
 
   /* 완성 연출 (저장 시 숨김) */
   #fx{position:absolute;inset:0;z-index:30;pointer-events:none;}
@@ -142,6 +148,7 @@
         <div class="grid" id="grid"></div>
       </div>
       <div class="credit">
+        <span class="tally" id="tally"></span>
         <span class="brand">OALIVE</span>
       </div>
     </div>
@@ -194,6 +201,7 @@ const DEFAULT = [
 ];
 const KEY = "oalive-bingo-2026H2", N = 9;
 const grid = document.getElementById("grid"), scoreEl = document.getElementById("score");
+const tallyEl = document.getElementById("tally");
 const nickEl = document.getElementById("nick"), nickLine = document.getElementById("nickline");
 const poster = document.getElementById("poster"), scaler = document.getElementById("scaler"), stage = document.getElementById("stage");
 
@@ -311,6 +319,7 @@ function render(){
   });
   const n = marks.filter(Boolean).length;
   scoreEl.textContent = `${nowDone.size}빙고 · ${n} 작품`;
+  tallyEl.innerHTML = `<b>${nowDone.size}</b>빙고 · <b>${n}</b> 작품`;
   if(!firstPaint && fresh.length) celebrate(fresh, nowDone.size);
   doneLines = nowDone; firstPaint = false;
 }
