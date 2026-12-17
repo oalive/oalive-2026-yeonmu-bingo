@@ -92,10 +92,9 @@
   .credit .brand{font-size:24px;font-weight:800;letter-spacing:7px;color:#6b6b78;}
   /* 저장 이미지에만 나오는 집계 (화면에서는 숨김) */
   .credit .tally{display:none;}
-  .poster.capturing .credit{flex-direction:column;gap:9px;height:auto;bottom:15px;}
-  .poster.capturing .credit .tally{display:block;font-size:27px;font-weight:800;color:#b9b9c6;line-height:1;}
+  .poster.capturing .credit .tally{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);
+    font-size:26px;font-weight:800;color:#b9b9c6;line-height:1;white-space:nowrap;}
   .poster.capturing .credit .tally b{color:var(--purple);font-weight:900;}
-  .poster.capturing .credit .brand{font-size:19px;letter-spacing:6px;line-height:1;}
 
   /* 완성 연출 (저장 시 숨김) */
   #fx{position:absolute;inset:0;z-index:30;pointer-events:none;}
