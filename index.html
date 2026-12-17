@@ -157,7 +157,7 @@
 <div class="panel">
 <p class="hint">동그라미를 한 번 더 누르면 표시가 지워집니다</p>
 <div class="top">
-  <span class="score" id="score">0빙고 · 0 작품</span>
+  <span class="score" id="score">0 작품</span>
   <div class="nickwrap">
     <label class="nicklabel" id="hintNick" for="nick">닉네임을 넣으면 ‘○○ 님의 하반기 관극 정산’으로 표시돼요</label>
     <input class="nick" id="nick" type="text" maxlength="18" placeholder="닉네임" autocomplete="off">
@@ -317,8 +317,9 @@ function render(){
     c.classList.toggle("inline", inLine.has(i));
   });
   const n = marks.filter(Boolean).length;
-  scoreEl.textContent = `${nowDone.size}빙고 · ${n} 작품`;
-  tallyEl.innerHTML = `<b>${nowDone.size}</b>빙고 · <b>${n}</b> 작품`;
+  const bg = nowDone.size;
+  scoreEl.textContent = bg ? `${bg}빙고 · ${n} 작품` : `${n} 작품`;
+  tallyEl.innerHTML = bg ? `<b>${bg}</b>빙고 · <b>${n}</b> 작품` : `<b>${n}</b> 작품`;
   if(!firstPaint && fresh.length) celebrate(fresh, nowDone.size);
   doneLines = nowDone; firstPaint = false;
 }
